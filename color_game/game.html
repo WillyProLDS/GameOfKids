@@ -1,0 +1,962 @@
+<!DOCTYPE html
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RGB三原色學習遊戲</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft JhengHei', '微軟正黑體', 'Heiti TC', '黑體-繁', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    animation: slideIn 0.8s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.title {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+    font-size: 2.5em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.game-modes {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.difficulty-modes {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.mode-btn, .difficulty-btn {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.2em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.difficulty-btn {
+    padding: 10px 20px;
+    font-size: 1em;
+}
+
+.mode-btn.active, .difficulty-btn.active {
+    background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+    color: white;
+    transform: scale(1.05);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+.mode-btn:not(.active), .difficulty-btn:not(.active) {
+    background: #f8f9fa;
+    color: #666;
+    border: 2px solid #ddd;
+}
+
+.mode-btn:hover:not(.active), .difficulty-btn:hover:not(.active) {
+    background: #e9ecef;
+    transform: translateY(-2px);
+}
+
+.color-display-section {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.display-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 40px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.display-item {
+    text-align: center;
+}
+
+.display-item h3 {
+    margin-bottom: 15px;
+    font-size: 1.3em;
+    color: #333;
+}
+
+.color-box {
+    width: 150px;
+    height: 150px;
+    border-radius: 15px;
+    border: 4px solid #333;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+}
+
+.game-controls {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.controls {
+    display: grid;
+    gap: 25px;
+    margin: 30px 0;
+}
+
+.color-control {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 15px;
+    border-left: 6px solid;
+    transition: all 0.3s ease;
+}
+
+.color-control.easy-mode {
+    cursor: pointer;
+    user-select: none;
+}
+
+.color-control.easy-mode:hover {
+    transform: translateX(10px);
+}
+
+.color-control.easy-mode.on {
+    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(240,240,240,0.9));
+    border-left-width: 8px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    position: relative;
+}
+
+.color-control.easy-mode.on::after {
+    content: '💡';
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 24px;
+    animation: glow 1.5s ease-in-out infinite alternate;
+}
+
+.color-control.easy-mode.off {
+    background: #2c2c2c;
+    color: white;
+    opacity: 1;
+    border-left-color: #666;
+    position: relative;
+}
+
+.color-control.easy-mode.off::after {
+    content: '⚫';
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 24px;
+    opacity: 0.7;
+}
+
+.color-control.easy-mode.off .color-label,
+.color-control.easy-mode.off .color-value {
+    color: #ccc;
+}
+
+.color-control.easy-mode.off .color-value {
+    background: #444;
+    border-color: #666;
+    color: #ccc;
+}
+
+@keyframes glow {
+    from {
+        text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px #ff6b6b;
+    }
+    to {
+        text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #ff6b6b;
+    }
+}
+
+.color-control:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.red-control {
+    border-left-color: #ff4757;
+}
+
+.green-control {
+    border-left-color: #2ed573;
+}
+
+.blue-control {
+    border-left-color: #3742fa;
+}
+
+.color-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    font-size: 1.3em;
+    font-weight: bold;
+}
+
+.color-value {
+    background: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: 2px solid #ddd;
+    min-width: 80px;
+    text-align: center;
+    font-size: 1.1em;
+}
+
+.slider {
+    width: 100%;
+    height: 12px;
+    border-radius: 6px;
+    background: #ddd;
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+    position: relative;
+}
+
+.slider.simple-mode {
+    height: 40px;
+    border-radius: 20px;
+    background: #ddd;
+    position: relative;
+}
+
+.slider.simple-mode::-webkit-slider-thumb {
+    appearance: none;
+    width: 60px;
+    height: 36px;
+    border-radius: 18px;
+    background: white;
+    border: 3px solid #333;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid #333;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transition: all 0.2s ease;
+}
+
+.slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+}
+
+.red-slider {
+    background: linear-gradient(to right, #000 0%, #ff0000 100%);
+}
+
+.green-slider {
+    background: linear-gradient(to right, #000 0%, #00ff00 100%);
+}
+
+.blue-slider {
+    background: linear-gradient(to right, #000 0%, #0000ff 100%);
+}
+
+.game-content {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 40px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.game-display {
+    text-align: center;
+}
+
+.game-display h3 {
+    margin-bottom: 15px;
+    font-size: 1.3em;
+    color: #333;
+}
+
+.target-color {
+    width: 150px;
+    height: 150px;
+    border-radius: 15px;
+    margin: 20px auto;
+    border: 4px solid #333;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+
+.game-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+}
+
+.new-game-btn {
+    background: linear-gradient(45deg, #ff9a56, #ffad56);
+    color: white;
+}
+
+.check-btn {
+    background: linear-gradient(45deg, #26de81, #20bf6b);
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    transform: none;
+}
+
+.btn:disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.score {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin: 20px 0;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.score span {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 25px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.feedback {
+    font-size: 1.3em;
+    font-weight: bold;
+    margin: 15px 0;
+    padding: 15px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.feedback.success {
+    background: #d4edda;
+    color: #155724;
+    border: 2px solid #c3e6cb;
+}
+
+.feedback.close {
+    background: #fff3cd;
+    color: #856404;
+    border: 2px solid #ffeaa7;
+}
+
+.feedback.far {
+    background: #f8d7da;
+    color: #721c24;
+    border: 2px solid #f1b0b7;
+}
+
+.feedback.perfect {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #8b6914;
+    border: 2px solid #ffd700;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+}
+
+.feedback.okay {
+    background: #e2e3e5;
+    color: #383d41;
+    border: 2px solid #d6d8db;
+}
+
+.feedback.very-far {
+    background: #f8d7da;
+    color: #721c24;
+    border: 2px solid #f1b0b7;
+    opacity: 0.8;
+}
+
+.info-box {
+    background: #e3f2fd;
+    border: 2px solid #bbdefb;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    color: #1565c0;
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 20px;
+    }
+    
+    .title {
+        font-size: 2em;
+    }
+    
+    .game-modes {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .mode-btn {
+        width: 200px;
+    }
+}
+
+.game-section {
+    display: none;
+    margin-top: 30px;
+}
+
+.game-section.active {
+    display: block;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1 class="title">🌈 RGB三原色遊戲 🌈</h1>
+
+<div class="game-modes">
+    <button class="mode-btn active" onclick="setMode('practice')">🎨 練習模式</button>
+    <button class="mode-btn" onclick="setMode('game')">🎮 遊戲模式</button>
+</div>
+
+<div class="difficulty-modes">
+    <button class="difficulty-btn active" onclick="setDifficulty('easy')">🌟 簡易</button>
+    <button class="difficulty-btn" onclick="setDifficulty('advanced')">⭐ 進階</button>
+</div>
+
+<div class="color-display-section">
+    <div class="display-container" id="displayContainer">
+        <!-- 練習模式：只顯示你的顏色 -->
+        <div class="display-item" id="yourColorDisplay">
+            <h3>🎨 你的顏色</h3>
+            <div class="color-box" id="yourColorBox"></div>
+        </div>
+        <!-- 遊戲模式：額外顯示目標顏色 -->
+        <div class="display-item" id="targetColorDisplay" style="display:none;">
+            <h3>🎯 目標顏色</h3>
+            <div class="color-box" id="targetColorBox"></div>
+        </div>
+    </div>
+    
+    <!-- 遊戲控制 -->
+    <div class="game-controls" id="gameControls" style="display:none;">
+        <div class="score">得分：<span id="score">0</span> 分 | 已答題數：<span id="questionsAnswered">0</span> 題</div>
+        <div class="game-buttons">
+            <button class="btn new-game-btn" onclick="startNewRound()">🎲 新的一局</button>
+            <button class="btn check-btn" onclick="checkAnswer()">✅ 檢查答案</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+</div>
+
+<div class="controls" id="colorControls">
+    <div class="color-control red-control" id="redControl" onclick="toggleColorEasy('red')">
+        <div class="color-label">
+            🔴 紅光 (Red)
+            <span class="color-value" id="redValue">100%</span>
+        </div>
+        <input type="range" class="slider red-slider" id="redSlider" min="0" max="100" value="100">
+    </div>
+
+    <div class="color-control green-control" id="greenControl" onclick="toggleColorEasy('green')">
+        <div class="color-label">
+            🟢 綠光 (Green)
+            <span class="color-value" id="greenValue">100%</span>
+        </div>
+        <input type="range" class="slider green-slider" id="greenSlider" min="0" max="100" value="100">
+    </div>
+
+    <div class="color-control blue-control" id="blueControl" onclick="toggleColorEasy('blue')">
+        <div class="color-label">
+            🔵 藍光 (Blue)
+            <span class="color-value" id="blueValue">100%</span>
+        </div>
+        <input type="range" class="slider blue-slider" id="blueSlider" min="0" max="100" value="100">
+    </div>
+</div>
+
+<div id="practiceSection" class="game-section active">
+    <div class="info-box" id="practiceInfo">
+        <strong>📚 學習小知識：</strong><br>
+        <span id="easyInfo">簡易模式：點擊RGB按鈕來開關每個顏色！<br>
+        紅+綠+藍全開 = 白色 ⚪ | 全關 = 黑色 ⚫<br>
+        試試看8種不同的組合吧！</span>
+        <span id="advancedInfo" style="display:none;">進階模式：光的三原色是紅、綠、藍（RGB）！<br>
+        當三種光都是100%時會變成白色 ⚪<br>
+        當三種光都是0%時會變成黑色 ⚫<br>
+        試試看調整滑桿，創造你喜歡的顏色吧！</span>
+    </div>
+</div>
+
+<div id="gameSection" class="game-section"></div>
+</div>
+
+<script>
+let currentMode = 'practice';
+let currentDifficulty = 'easy';
+let targetR = 0, targetG = 0, targetB = 0;
+let score = 0;
+let questionsAnswered = 0;
+let gameCompleted = false;
+
+// 初始化
+document.addEventListener('DOMContentLoaded', function() {
+    // 設定預設值
+    setDifficulty('easy');
+    setMode('practice');
+    updateColor();
+    setupSliders();
+    updateGameStats();
+});
+
+function setupSliders() {
+    const sliders = ['red', 'green', 'blue'];
+    sliders.forEach(color => {
+        const slider = document.getElementById(color + 'Slider');
+        slider.addEventListener('input', function() {
+            if (currentDifficulty === 'easy') {
+                // 簡易模式：只允許0或100
+                this.value = this.value < 50 ? 0 : 100;
+                
+                // 同步更新控制項的視覺狀態
+                const control = document.getElementById(color + 'Control');
+                if (this.value === 0) {
+                    control.classList.remove('on');
+                    control.classList.add('off');
+                } else {
+                    control.classList.remove('off');
+                    control.classList.add('on');
+                }
+            }
+            updateColor();
+        });
+    });
+}
+
+function toggleColorEasy(color) {
+    if (currentDifficulty !== 'easy') return;
+    
+    const control = document.getElementById(color + 'Control');
+    const slider = document.getElementById(color + 'Slider');
+    
+    if (control.classList.contains('on')) {
+        control.classList.remove('on');
+        control.classList.add('off');
+        slider.value = 0;
+    } else {
+        control.classList.remove('off');
+        control.classList.add('on');
+        slider.value = 100;
+    }
+    
+    // 強制更新顏色顯示
+    updateColor();
+}
+
+function setDifficulty(difficulty) {
+    currentDifficulty = difficulty;
+    
+    // 更新按鈕狀態 - 避免事件為空的情況
+    document.querySelectorAll('.difficulty-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.includes('簡易') && difficulty === 'easy') {
+            btn.classList.add('active');
+        } else if (btn.textContent.includes('進階') && difficulty === 'advanced') {
+            btn.classList.add('active');
+        }
+    });
+    
+    // 更新控制項顯示
+    const controls = ['red', 'green', 'blue'];
+    controls.forEach(color => {
+        const slider = document.getElementById(color + 'Slider');
+        const control = document.getElementById(color + 'Control');
+        
+        if (difficulty === 'easy') {
+            // 簡易模式：整個按鈕可以點擊
+            slider.style.display = 'none';
+            control.classList.add('easy-mode');
+            // 重設簡易模式狀態，預設所有顏色都是OFF（黑色）
+            control.classList.remove('on');
+            control.classList.add('off');
+            slider.value = 0;
+            // 重新綁定點擊事件
+            control.onclick = function() { toggleColorEasy(color); };
+        } else {
+            // 進階模式：顯示滑桿
+            slider.style.display = 'block';
+            control.classList.remove('easy-mode', 'on', 'off');
+            control.onclick = null;
+            slider.value = 100; // 預設100%
+        }
+    });
+    
+    // 更新資訊框
+    if (difficulty === 'easy') {
+        document.getElementById('easyInfo').style.display = 'block';
+        document.getElementById('advancedInfo').style.display = 'none';
+    } else {
+        document.getElementById('easyInfo').style.display = 'none';
+        document.getElementById('advancedInfo').style.display = 'block';
+    }
+    
+    // 強制更新顏色顯示
+    updateColor();
+    
+    // 如果在遊戲模式，重新開始遊戲
+    if (currentMode === 'game') {
+        newGame();
+    }
+}
+
+function setMode(mode) {
+    currentMode = mode;
+    
+    // 更新按鈕狀態 - 避免事件為空的情況
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.includes('練習') && mode === 'practice') {
+            btn.classList.add('active');
+        } else if (btn.textContent.includes('遊戲') && mode === 'game') {
+            btn.classList.add('active');
+        }
+    });
+    
+    // 顯示對應區域
+    document.querySelectorAll('.game-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    const targetColorDisplay = document.getElementById('targetColorDisplay');
+    const gameControls = document.getElementById('gameControls');
+    
+    if (mode === 'practice') {
+        document.getElementById('practiceSection').classList.add('active');
+        // 練習模式：只顯示你的顏色
+        targetColorDisplay.style.display = 'none';
+        gameControls.style.display = 'none';
+    } else {
+        document.getElementById('gameSection').classList.add('active');
+        // 遊戲模式：顯示目標顏色和遊戲控制
+        targetColorDisplay.style.display = 'block';
+        gameControls.style.display = 'block';
+        resetGameState();
+    }
+    
+    // 重設難度顯示，確保狀態完全重設
+    setDifficulty(currentDifficulty);
+    
+    // 強制更新一次顏色顯示
+    updateColor();
+}
+
+function updateColor() {
+    const r = parseInt(document.getElementById('redSlider').value);
+    const g = parseInt(document.getElementById('greenSlider').value);
+    const b = parseInt(document.getElementById('blueSlider').value);
+    
+    // 更新顯示值
+    if (currentDifficulty === 'easy') {
+        document.getElementById('redValue').textContent = r > 0 ? 'ON' : 'OFF';
+        document.getElementById('greenValue').textContent = g > 0 ? 'ON' : 'OFF';
+        document.getElementById('blueValue').textContent = b > 0 ? 'ON' : 'OFF';
+    } else {
+        document.getElementById('redValue').textContent = r + '%';
+        document.getElementById('greenValue').textContent = g + '%';
+        document.getElementById('blueValue').textContent = b + '%';
+    }
+    
+    // 計算RGB值 (0-255)
+    const rgbR = Math.round(r * 2.55);
+    const rgbG = Math.round(g * 2.55);
+    const rgbB = Math.round(b * 2.55);
+    
+    // 更新你的顏色顯示
+    const yourColorBox = document.getElementById('yourColorBox');
+    yourColorBox.style.backgroundColor = `rgb(${rgbR}, ${rgbG}, ${rgbB})`;
+    
+    // 添加脈衝效果
+    yourColorBox.classList.remove('pulse');
+    setTimeout(() => yourColorBox.classList.add('pulse'), 10);
+}
+
+function resetGameState() {
+    score = 0;
+    questionsAnswered = 0;
+    gameCompleted = false;
+    updateGameStats();
+    newGame();
+    updateButtonStates();
+}
+
+function newGame() {
+    if (currentDifficulty === 'easy') {
+        // 簡易模式：只生成8種基本顏色組合 (0或100)
+        const combinations = [
+            [0, 0, 0],     // 黑
+            [100, 0, 0],   // 紅
+            [0, 100, 0],   // 綠
+            [0, 0, 100],   // 藍
+            [100, 100, 0], // 黃
+            [100, 0, 100], // 洋紅
+            [0, 100, 100], // 青
+            [100, 100, 100] // 白
+        ];
+        const randomCombination = combinations[Math.floor(Math.random() * combinations.length)];
+        targetR = randomCombination[0];
+        targetG = randomCombination[1];
+        targetB = randomCombination[2];
+    } else {
+        // 進階模式：隨機生成顏色
+        targetR = Math.floor(Math.random() * 101);
+        targetG = Math.floor(Math.random() * 101);
+        targetB = Math.floor(Math.random() * 101);
+    }
+    
+    // 顯示目標顏色
+    const targetColorBox = document.getElementById('targetColorBox');
+    const rgbR = Math.round(targetR * 2.55);
+    const rgbG = Math.round(targetG * 2.55);
+    const rgbB = Math.round(targetB * 2.55);
+    targetColorBox.style.backgroundColor = `rgb(${rgbR}, ${rgbG}, ${rgbB})`;
+    
+    // 重設控制項
+    if (currentDifficulty === 'easy') {
+        // 重設RGB按鈕為OFF狀態 (預設0%黑色)
+        ['red', 'green', 'blue'].forEach(color => {
+            const control = document.getElementById(color + 'Control');
+            const slider = document.getElementById(color + 'Slider');
+            control.classList.remove('on');
+            control.classList.add('off');
+            slider.value = 0;
+        });
+    } else {
+        // 進階模式：設為100%白色
+        document.getElementById('redSlider').value = 100;
+        document.getElementById('greenSlider').value = Math.floor(Math.random() * 101);
+        document.getElementById('blueSlider').value = Math.floor(Math.random() * 101);
+    }
+    
+    // 強制更新顏色顯示
+    updateColor();
+    
+    // 清除反饋
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+    
+    // 更新按鈕狀態
+    updateButtonStates();
+    
+    // 重新啟用檢查答案按鈕
+    const checkBtn = document.querySelector('.check-btn');
+    checkBtn.disabled = false;
+    checkBtn.style.opacity = '1';
+}
+
+function updateGameStats() {
+    document.getElementById('score').textContent = score;
+    document.getElementById('questionsAnswered').textContent = questionsAnswered;
+}
+
+function updateButtonStates() {
+    const newGameBtn = document.querySelector('.new-game-btn');
+    const checkBtn = document.querySelector('.check-btn');
+    
+    if (gameCompleted) {
+        // 過關後：新的一局按鈕保持可用，檢查答案按鈕禁用
+        newGameBtn.disabled = false;
+        checkBtn.disabled = true;
+        newGameBtn.style.opacity = '1';
+        checkBtn.style.opacity = '0.5';
+    } else {
+        // 遊戲進行中：兩個按鈕都可用
+        newGameBtn.disabled = false;
+        checkBtn.disabled = false;
+        newGameBtn.style.opacity = '1';
+        checkBtn.style.opacity = '1';
+    }
+}
+
+function startNewRound() {
+    if (confirm('確定要開始新的一局嗎？\n\n當前進度將會重置：\n• 分數：' + score + '分\n• 已答題數：' + questionsAnswered + '題\n\n點擊「確定」開始新的一局！')) {
+        resetGameState();
+    }
+}
+
+function checkAnswer() {
+    const userR = parseInt(document.getElementById('redSlider').value);
+    const userG = parseInt(document.getElementById('greenSlider').value);
+    const userB = parseInt(document.getElementById('blueSlider').value);
+    
+    const feedback = document.getElementById('feedback');
+    
+    // 禁用檢查答案按鈕，防止重複點擊
+    const checkBtn = document.querySelector('.check-btn');
+    checkBtn.disabled = true;
+    checkBtn.style.opacity = '0.5';
+    
+    // 不管正確錯誤，已答題數都增加
+    questionsAnswered++;
+    
+    if (currentDifficulty === 'easy') {
+        // 簡易模式：完全匹配才算對
+        if (userR === targetR && userG === targetG && userB === targetB) {
+            score += 10;
+            feedback.textContent = `🎉 完全正確！你找到了正確的顏色組合！`;
+            feedback.className = 'feedback success';
+        } else {
+            feedback.textContent = `🤔 再試試看！提示：紅${targetR > 0 ? 'ON' : 'OFF'} 綠${targetG > 0 ? 'ON' : 'OFF'} 藍${targetB > 0 ? 'ON' : 'OFF'}`;
+            feedback.className = 'feedback far';
+        }
+    } else {
+        // 進階模式：根據接近程度評分
+        const diffR = Math.abs(targetR - userR);
+        const diffG = Math.abs(targetG - userG);
+        const diffB = Math.abs(targetB - userB);
+        const totalDiff = diffR + diffG + diffB;
+        
+        if (totalDiff <= 5) {
+            score += 15;
+            feedback.textContent = `🏆 完美！你是調色大師！（差異：${totalDiff}）`;
+            feedback.className = 'feedback perfect';
+        } else if (totalDiff <= 15) {
+            score += 10;
+            feedback.textContent = `🎉 太棒了！你調出了非常接近的顏色！（差異：${totalDiff}）`;
+            feedback.className = 'feedback success';
+        } else if (totalDiff <= 30) {
+            score += 7;
+            feedback.textContent = `👍 不錯！你調出的顏色很接近了！（差異：${totalDiff}）`;
+            feedback.className = 'feedback close';
+        } else if (totalDiff <= 50) {
+            score += 4;
+            feedback.textContent = `😊 還可以，繼續努力！（差異：${totalDiff}）`;
+            feedback.className = 'feedback okay';
+        } else if (totalDiff <= 80) {
+            score += 2;
+            feedback.textContent = `🤔 有點差距，再試試看！（差異：${totalDiff}）`;
+            feedback.className = 'feedback far';
+        } else {
+            score += 1;
+            feedback.textContent = `💪 差得有點多，但別放棄！目標顏色的RGB值大約是：紅${targetR}% 綠${targetG}% 藍${targetB}%`;
+            feedback.className = 'feedback very-far';
+        }
+    }
+    
+    updateGameStats();
+    
+    // 檢查是否達到100分
+    if (score >= 100 && !gameCompleted) {
+        gameCompleted = true;
+        let performance = '';
+        if (questionsAnswered <= 10) {
+            performance = '🌟 調色大師級別！';
+        } else if (questionsAnswered <= 20) {
+            performance = '🎨 調色專家級別！';
+        } else if (questionsAnswered <= 30) {
+            performance = '👍 調色好手級別！';
+        } else {
+            performance = '💪 調色新手級別！';
+        }
+        
+        feedback.textContent = `🎊 恭喜過關！🎊\n\n${performance}\n你用了 ${questionsAnswered} 題就達到了 100 分！\n\n點擊「新的一局」開始新的挑戰！`;
+        feedback.className = 'feedback perfect';
+        updateButtonStates();
+        return;
+    }
+    
+    // 如果還沒過關，直接出下一題
+    if (!gameCompleted) {
+        setTimeout(() => {
+            if (currentMode === 'game') {
+                newGame();
+            }
+        }, 1500); // 縮短到1.5秒，讓遊戲更流暢
+    }
+}
+</script>
+</body>
+</html>
